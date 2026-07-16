@@ -1,0 +1,13 @@
+# سیستم‌عامل
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ادیتور
+.vscode/
+.idea/
+
+# خروجی بسته‌بندی
+*.zip
+*.crx
+*.pem

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI RTL Persian</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="../icons/icon32.png" alt="" width="24" height="24" />
+    <h1>AI RTL Persian</h1>
+  </header>
+
+  <main>
+    <!-- روشن/خاموش کلی -->
+    <label class="row">
+      <span>فعال در همه‌ی سایت‌ها</span>
+      <input type="checkbox" id="toggle-global" class="switch" />
+    </label>
+
+    <!-- روشن/خاموش برای سایت فعلی -->
+    <label class="row" id="site-row" hidden>
+      <span>فعال در <strong id="site-name"></strong></span>
+      <input type="checkbox" id="toggle-site" class="switch" />
+    </label>
+
+    <p class="hint" id="hint"></p>
+  </main>
+
+  <footer>
+    <span>بدون هیچ درخواست شبکه · متن‌باز</span>
+  </footer>
+
+  <script src="../src/sites.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

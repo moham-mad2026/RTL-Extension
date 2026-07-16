@@ -1,0 +1,118 @@
+/**
+ * rtl.css — استایل‌های راست‌چین‌سازی + فونت Vazirmatn
+ *
+ * فونت‌ها local و داخل خود افزونه bundle شده‌اند (نه CDN) — بدون درخواست شبکه.
+ * همه‌ی استایل‌ها با کلاس اعمال می‌شوند تا cleanup (خاموش کردن افزونه) فقط
+ * با برداشتن کلاس ممکن باشد.
+ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* بلاک‌های فارسی                                                       */
+/* ------------------------------------------------------------------ */
+
+.ai-rtl-persian {
+  direction: rtl !important;
+  text-align: right !important;
+  /* Vazirmatn فقط روی متن فارسی؛ fallback به فونت خود سایت */
+  font-family: 'Vazirmatn', 'Segoe UI', Tahoma, system-ui, sans-serif !important;
+  /* اعداد و کلمات لاتینِ داخل متن فارسی درست رندر شوند */
+  unicode-bidi: isolate;
+}
+
+/* ------------------------------------------------------------------ */
+/* کد و فرمول: همیشه LTR و دست‌نخورده                                   */
+/* ------------------------------------------------------------------ */
+
+/* بلاک‌های کد داخل پیام فارسی */
+.ai-rtl-persian pre,
+.ai-rtl-persian pre code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+/* کد inline داخل جمله‌ی فارسی: جهت داخلی LTR ولی جایگاهش در جمله حفظ شود */
+.ai-rtl-persian code,
+.ai-rtl-persian samp,
+.ai-rtl-persian kbd,
+.ai-rtl-persian var {
+  direction: ltr;
+  unicode-bidi: isolate;
+  /* فونت مونواسپیس سایت دست‌نخورده بماند (Vazirmatn ارث نرسد) */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* فرمول‌های LaTeX/KaTeX/MathJax: کاملاً دست‌نخورده */
+.ai-rtl-persian .katex,
+.ai-rtl-persian .katex-display,
+.ai-rtl-persian .MathJax,
+.ai-rtl-persian mjx-container,
+.ai-rtl-persian math {
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  font-family: revert;
+}
+
+/* ------------------------------------------------------------------ */
+/* لیست‌ها و جدول‌ها                                                     */
+/* ------------------------------------------------------------------ */
+
+/* لیستی که اکثر آیتم‌هایش فارسی است: bullet/شماره سمت راست */
+.ai-rtl-persian-list {
+  direction: rtl !important;
+  padding-right: 1.5em !important;
+  padding-left: 0 !important;
+}
+
+/* نقل‌قول فارسی: خط عمودی سمت راست */
+blockquote.ai-rtl-persian {
+  border-left: none !important;
+  border-right: 3px solid currentColor !important;
+  padding-left: 0 !important;
+  padding-right: 1em !important;
+}
+
+/* سلول جدول فارسی */
+td.ai-rtl-persian,
+th.ai-rtl-persian {
+  text-align: right !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* فیلد تایپ کاربر                                                      */
+/* ------------------------------------------------------------------ */
+
+/*
+ * unicode-bidi: plaintext یعنی جهتِ هر پاراگراف از اولین حرفِ قوی خودش
+ * تعیین می‌شود (رفتار dir="auto"). تایپ فارسی خودکار راست‌چین می‌شود و
+ * تایپ انگلیسی چپ‌چین می‌ماند — بدون دست‌کاری محتوای فیلد.
+ */
+.ai-rtl-persian-input,
+.ai-rtl-persian-input p {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
