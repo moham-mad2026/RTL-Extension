@@ -1,9 +1,11 @@
 /**
  * detector.js — تشخیص متن فارسی/عربی و تعیین جهت پاراگراف
  *
- * منطق: مثل dir="auto" مرورگر، جهت هر بلاک بر اساس اولین کاراکترِ
- * «جهت‌دار قوی» (strong directional) تعیین می‌شه. متنی که با حرف فارسی
- * شروع بشه RTL می‌شه؛ متنی که با حرف لاتین شروع بشه LTR می‌مونه.
+ * منطق: یک بلاک RTL می‌شود اگر فارسی داشته باشد و یکی از این دو برقرار باشد:
+ *   الف) اولین کاراکتر «جهت‌دار قوی» فارسی باشد (رفتار dir="auto" مرورگر)
+ *   ب) تعداد حروف فارسی به‌طور معناداری از لاتین بیشتر باشد — برای جمله‌های
+ *      فارسی‌ای که با یک اصطلاح انگلیسی شروع می‌شوند (مثل «Debounce برای ...»)
+ *      که first-strong به‌تنهایی آن‌ها را اشتباهاً LTR نگه می‌دارد.
  *
  * هیچ وابستگی خارجی ندارد. فقط توابع خالص (pure).
  */
@@ -47,6 +49,26 @@ const AIRTL_DETECTOR = (() => {
     return RTL_CHAR.test(m[0]) ? 'rtl' : 'ltr';
   }
 
+  const RTL_CHARS_G = new RegExp(RTL_CHAR.source, 'g');
+  const LATIN_CHARS_G = /[A-Za-z]/g;
+
+  /**
+   * تصمیم جهت برای یک رشته:
+   * RTL اگر (اولین کاراکتر قوی فارسی باشد) یا
+   *        (حروف فارسی حداقل یک‌سومِ حروف لاتین باشند).
+   * آستانه‌ی ۱/۳ عمداً سخاوتمندانه است: جمله‌های فارسیِ پر از اصطلاح فنی
+   * انگلیسی (مثل «Debounce برای MutationObserver که performance را ...»)
+   * باید RTL شوند، ولی جمله‌ی انگلیسی‌ای که فقط یک کلمه‌ی فارسی نقل کرده
+   * («The word سلام means hello») همچنان LTR می‌ماند.
+   */
+  function isRtlText(text) {
+    if (!containsPersian(text)) return false;
+    if (firstStrongDirection(text) === 'rtl') return true;
+    const persianCount = (text.match(RTL_CHARS_G) || []).length;
+    const latinCount = (text.match(LATIN_CHARS_G) || []).length;
+    return persianCount * 3 >= latinCount;
+  }
+
   /**
    * متنِ قابل‌اتکا برای تشخیص: متن خود عنصر منهای بخش‌های کد/فرمول.
    * (متن داخل <code> یا .katex نباید در تصمیم‌گیری جهت دخالت کند)
@@ -69,17 +91,12 @@ const AIRTL_DETECTOR = (() => {
     return text;
   }
 
-  /**
-   * تصمیم نهایی: آیا این بلاک باید راست‌چین شود؟
-   * شرط: فارسی داشته باشد و اولین کاراکتر قوی‌اش RTL باشد.
-   */
+  /** تصمیم نهایی: آیا این بلاک باید راست‌چین شود؟ */
   function shouldBeRtl(element) {
     // خود عنصر کد/فرمول است؟ هرگز.
     if (element.closest(SKIP_SELECTOR)) return false;
-    const text = textForDetection(element);
-    if (!text || !containsPersian(text)) return false;
-    return firstStrongDirection(text) === 'rtl';
+    return isRtlText(textForDetection(element));
   }
 
-  return { containsPersian, firstStrongDirection, textForDetection, shouldBeRtl, SKIP_SELECTOR };
+  return { containsPersian, firstStrongDirection, isRtlText, textForDetection, shouldBeRtl, SKIP_SELECTOR };
 })();

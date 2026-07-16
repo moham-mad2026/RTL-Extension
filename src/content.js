@@ -17,6 +17,7 @@
   const RTL_CLASS = 'ai-rtl-persian';
   const LIST_CLASS = 'ai-rtl-persian-list';
   const INPUT_CLASS = 'ai-rtl-persian-input';
+  const UI_CLASS = 'ai-rtl-persian-ui';
 
   // بلاک‌های متنی که جداگانه بررسی می‌شوند
   const BLOCK_SELECTOR =
@@ -97,6 +98,45 @@
     processLists(root);
   }
 
+  /**
+   * pass دوم — متن‌های UI خارج از پیام‌ها:
+   * عنوان چت‌ها در سایدبار، عنوان چت در هدر، chipهای ابزار و ...
+   * این‌ها ساختار پاراگرافی ندارند (span هستند)، پس هر عنصری که خودش
+   * مستقیماً text node فارسی دارد جداگانه علامت می‌خورد. کلاس سبک‌تری
+   * می‌گیرد (فقط direction، بدون text-align تحمیلی) تا layout سایت نشکند.
+   */
+  function processUiText(scope = document.body) {
+    const rootSelectors = site.roots.join(', ');
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+    const candidates = new Set();
+    let node;
+    while ((node = walker.nextNode())) {
+      const el = node.parentElement;
+      if (!el) continue;
+      // کاندید: یا الان فارسی دارد، یا قبلاً علامت خورده (برای برداشتن کلاس کهنه)
+      if (AIRTL_DETECTOR.containsPersian(node.nodeValue) || el.classList.contains(UI_CLASS)) {
+        candidates.add(el);
+      }
+    }
+    for (const el of candidates) {
+      if (el.closest(AIRTL_DETECTOR.SKIP_SELECTOR)) continue;
+      // داخل بلاکی که قبلاً RTL شده، لازم نیست
+      if (el.closest('.' + RTL_CLASS)) {
+        el.classList.remove(UI_CLASS);
+        continue;
+      }
+      // بلاک‌های داخل پیام‌ها مالِ pass بلاک‌محورند؛ بقیه (مثل chipها و
+      // spanهای UI حتی داخل پیام‌ها) با همین pass پوشش داده می‌شوند
+      if (el.matches(BLOCK_SELECTOR) && el.closest(rootSelectors)) continue;
+      // فقط متنِ مستقیم خود عنصر (نه زیردرخت) ملاک است
+      let ownText = '';
+      for (const child of el.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) ownText += child.nodeValue;
+      }
+      el.classList.toggle(UI_CLASS, AIRTL_DETECTOR.isRtlText(ownText));
+    }
+  }
+
   /** فیلد تایپ: unicode-bidi: plaintext تا تایپ فارسی خودکار راست‌چین شود */
   function markInputs() {
     for (const sel of site.inputs) {
@@ -109,6 +149,7 @@
   /** اسکن کامل صفحه */
   function processAll() {
     for (const root of findRoots()) processRoot(root);
+    processUiText();
     markInputs();
   }
 
@@ -124,6 +165,7 @@
       const root = el.closest(rootSelectors);
       if (root) {
         processRoot(root);
+        processUiText(root); // chipها و spanهای غیربلاکی داخل همین پیام
       } else if (!fallbackScanned) {
         // تغییر خارج از کانتینرهای شناخته‌شده (مثلاً پیام جدید یا DOM جدید سایت)
         fallbackScanned = true;
@@ -152,7 +194,7 @@
       observer = null;
     }
     // پاک‌سازی کامل: چون همه‌چیز با کلاس اعمال شده، برداشتنش کافی است
-    for (const cls of [RTL_CLASS, LIST_CLASS, INPUT_CLASS]) {
+    for (const cls of [RTL_CLASS, LIST_CLASS, INPUT_CLASS, UI_CLASS]) {
       for (const el of document.querySelectorAll('.' + cls)) {
         el.classList.remove(cls);
       }
